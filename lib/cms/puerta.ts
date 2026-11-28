@@ -168,7 +168,10 @@ export async function contenidoPuerta(): Promise<ContenidoPuerta> {
       ? lista(
           clientesCms?.map((c) => ({
             nombre: c.nombre,
-            logo: mediaUrl(c.logo) ?? LOGOS_LOCALES[c.nombre] ?? null,
+            // La portada es oscura y deja los logos en blanco puro: solo sirven los de fondo
+            // transparente. Por eso, si hay silueta blanca local de ese cliente, va primero; el logo
+            // del CMS (a color, con fondo) se usa para los clientes que no la tienen.
+            logo: LOGOS_LOCALES[c.nombre] ?? mediaUrl(c.logo) ?? null,
           })),
           RESPALDO.clientes
         )
