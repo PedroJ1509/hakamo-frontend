@@ -36,10 +36,22 @@ Estado: **completa en lo verificable desde la sesión de desarrollo; con 3 punto
 
 Backend y frontend desplegados en el servidor; ambos procesos de pm2 en línea. `/_health` responde 204 y las 14 rutas públicas responden 200 (la inexistente, 404).
 
+## 3b. Hallazgo crítico en producción (28-nov-2026)
+
+**Los formularios del sitio en vivo no pueden enviar datos.** El sitio se sirve por HTTPS (`https://hakamo.com.do`), pero el JavaScript publicado tiene Strapi grabado como `http://2.24.220.152:1337` (sin cifrar). Los formularios de postulación, CV, solicitud de empresa y contacto envían **desde el navegador del visitante** directamente a esa dirección, y los navegadores bloquean ese envío (contenido mixto).
+
+- Comprobado en Edge contra producción, con una petición `GET /_health` que no envía datos: `Mixed Content ... This request has been blocked`. `https://2.24.220.152:1337` tampoco responde (error SSL), y `http://hakamo.com.do` redirige a HTTPS, así que no hay camino alternativo.
+- Las pruebas de envío anteriores (CV, solicitud, mensajes) se hicieron **en local**, donde el sitio y Strapi van por `http://localhost`. En producción solo se hicieron pruebas de lectura, por eso no se había detectado.
+- La lectura de contenido (vacantes, proyectos) sí funciona porque se hace desde el servidor de Next, no desde el navegador.
+- Causa: el diseño documentado en el README del backend es `https://cms.hakamo.com.do` detrás de Nginx, pero ese subdominio no existe en DNS y el frontend se compiló con la IP.
+- Solución prevista: crear el registro DNS de `cms.hakamo.com.do`, publicar Strapi por Nginx con certificado HTTPS, definir en el backend `PUBLIC_URL=https://cms.hakamo.com.do`, `IS_PROXIED=true` y `CORS_ORIGINS` con el dominio del sitio, y recompilar el frontend con `NEXT_PUBLIC_STRAPI_URL=https://cms.hakamo.com.do`. Con eso también el panel `/admin` queda cifrado.
+
+Estado: **sin corregir** (requiere DNS y acceso al servidor).
+
 ## 4. Pendiente (no verificable desde esta sesión)
 
-1. **`IS_PROXIED=true` en el `.env` del servidor.** Afecta a que el límite por IP use la IP real del visitante. Comando: `grep -E "^(IS_PROXIED|CORS_ORIGINS|SITIO_URL)=" /var/www/hakamo/backend/.env`.
-2. **Firefox.** Windows bloquea el ejecutable que descarga Playwright (`Permission denied`); revisar el Historial de protección de Seguridad de Windows. No se probó nada en Firefox.
+1. **`IS_PROXIED=true` en el `.env` del servidor** (parte de la corrección de 3b). Comando: `grep -E "^(IS_PROXIED|CORS_ORIGINS|SITIO_URL)=" /var/www/hakamo/backend/.env`.
+2. **Firefox.** El ejecutable de Playwright no arranca por falta del runtime de Visual C++ (`side-by-side configuration is incorrect`); instalar el redistribuible de Visual C++ 2015-2022 (x64). No se probó nada en Firefox.
 3. **Teléfono real.** Solo se probó en móvil emulado.
 
 ## 5. Recomendaciones sin aplicar
