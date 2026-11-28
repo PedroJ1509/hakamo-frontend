@@ -43,20 +43,23 @@ Backend y frontend desplegados en el servidor; ambos procesos de pm2 en línea. 
 - Comprobado en Edge contra producción, con una petición `GET /_health` que no envía datos: `Mixed Content ... This request has been blocked`. `https://2.24.220.152:1337` tampoco responde (error SSL), y `http://hakamo.com.do` redirige a HTTPS, así que no hay camino alternativo.
 - Las pruebas de envío anteriores (CV, solicitud, mensajes) se hicieron **en local**, donde el sitio y Strapi van por `http://localhost`. En producción solo se hicieron pruebas de lectura, por eso no se había detectado.
 - La lectura de contenido (vacantes, proyectos) sí funciona porque se hace desde el servidor de Next, no desde el navegador.
-- Causa: el diseño documentado en el README del backend es `https://cms.hakamo.com.do` detrás de Nginx, pero ese subdominio no existe en DNS y el frontend se compiló con la IP.
-- Solución prevista: crear el registro DNS de `cms.hakamo.com.do`, publicar Strapi por Nginx con certificado HTTPS, definir en el backend `PUBLIC_URL=https://cms.hakamo.com.do`, `IS_PROXIED=true` y `CORS_ORIGINS` con el dominio del sitio, y recompilar el frontend con `NEXT_PUBLIC_STRAPI_URL=https://cms.hakamo.com.do`. Con eso también el panel `/admin` queda cifrado.
+- Causa: el sitio se compiló con `NEXT_PUBLIC_STRAPI_URL=http://2.24.220.152:1337` y el CMS no estaba publicado por HTTPS.
+- Corrección aplicada (28-nov-2026), usando el subdominio que ya existía en DNS y en Nginx (`api.hakamo.com.do`):
+  1. Nginx: límite de subida de 8 MB (antes 1 MB, que rechazaba los CV pesados) y certificado HTTPS con certbot.
+  2. Frontend: `NEXT_PUBLIC_STRAPI_URL=https://api.hakamo.com.do` y redespliegue.
+  3. Backend: `PUBLIC_URL=https://api.hakamo.com.do`, `IS_PROXIED=true`, `CORS_ORIGINS=https://hakamo.com.do,https://www.hakamo.com.do` y `HOST=127.0.0.1` (el puerto 1337 ya no es accesible desde fuera; el panel se usa por `https://api.hakamo.com.do/admin`).
+- Verificado en producción: el JavaScript publicado apunta a `https://api.hakamo.com.do`; el navegador (escritorio e iPhone emulado) envía el formulario por HTTPS sin contenido mixto; el servidor responde 400 a un envío vacío con `Access-Control-Allow-Origin` solo para el dominio del sitio (un origen ajeno no recibe la cabecera); el registro de usuarios sigue cerrado (403); `http://2.24.220.152:1337` no responde. Recorrido de producción tras el cambio: 349 clics sin problemas, 0 avisos de hidratación, menú móvil 4 de 4.
+- No se hizo un envío completo real con un CV válido en producción (dejaría una postulación de prueba).
 
-Estado: **sin corregir** (requiere DNS y acceso al servidor).
+Estado: **corregido**. Se probó antes una alternativa (reenviar `/cms` desde Next) que no se aplicó; queda en la rama `alternativa-proxy-cms` de ambos repositorios.
 
 ## 4. Pendiente (no verificable desde esta sesión)
 
-1. **`IS_PROXIED=true` en el `.env` del servidor** (parte de la corrección de 3b). Comando: `grep -E "^(IS_PROXIED|CORS_ORIGINS|SITIO_URL)=" /var/www/hakamo/backend/.env`.
+1. ~~`IS_PROXIED=true` en el servidor~~ Resuelto en 3b.
 2. **Firefox.** El ejecutable de Playwright no arranca por falta del runtime de Visual C++ (`side-by-side configuration is incorrect`); instalar el redistribuible de Visual C++ 2015-2022 (x64). No se probó nada en Firefox.
 3. **Teléfono real.** Solo se probó en móvil emulado.
 
 ## 5. Recomendaciones sin aplicar
 
 - Actualizar Strapi (5.41.1 a 5.63): `npm audit` reporta 82 vulnerabilidades, 3 críticas en dependencias de la herramienta de línea de comandos.
-- Servir el panel de administración por HTTPS (hoy se accede por `http://IP:1337/admin`) y cerrar el puerto 1337 al exterior.
-- Definir `CORS_ORIGINS` en el servidor.
 - Cambiar la contraseña del servidor que se pegó en un chat.
