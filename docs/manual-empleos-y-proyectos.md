@@ -146,6 +146,34 @@ Cambia **Activo** a "false" (no), o pulsa **Unpublish**. La obra deja de verse, 
 ### Cambiar los textos de la página de Proyectos
 Pulsa **Página · Proyectos**, cambia lo que necesites y pulsa **Publish**.
 
+## Clientes: los logos de "Empresas que confían en Hakamo"
+
+Esa franja aparece en la portada y en la página de Empresas. Se administra en **Content Manager → Cliente**: cada cliente es una fila con su nombre y su logo.
+
+### Agregar un cliente nuevo
+1. Sube el logo en **Media Library → Add new assets** (o desde el propio campo del cliente).
+2. Entra a **Content Manager → Cliente** y pulsa **Create new entry**.
+3. Escribe el **nombre** (obligatorio) y elige el **logo**.
+4. Pulsa **Save** y luego **Publish**.
+
+### Cambiar el logo de un cliente
+Abre el cliente, pulsa la papelera sobre el logo actual, elige el nuevo con el botón "+" y pulsa **Publish**. Quitar el logo del cliente no lo borra de la Media Library.
+
+### Quitar un cliente de la web
+Ábrelo y pulsa **Unpublish**. Ojo: si no queda **ningún** cliente publicado, la web vuelve a mostrar los cuatro de respaldo (Energía 2000, Lindsayca Group, TSK Dominicana y Grupo Ramos).
+
+> **Si agregas un cliente y en la portada su logo sale como un bloque gris:** es un logo con fondo blanco (por ejemplo un JPG). La portada es oscura y deja los logos en blanco. Sube mejor un PNG o SVG con fondo transparente. Si sigue igual, avisa a quien administra el sitio.
+>
+> **El nombre importa:** escribe los cuatro clientes de respaldo tal cual ("Energía 2000" con tilde); si no, la portada no reconoce su versión blanca.
+
+## Cambiar el correo y los teléfonos de contacto
+
+1. Entra a **Content Manager → Configuración del sitio**.
+2. Baja hasta el bloque **contacto**: ahí están **email** (correo general) y **emailReclutamiento** (el que se muestra en las páginas de empleo), además de los teléfonos y la dirección.
+3. Cambia lo que necesites y pulsa **Publish**.
+
+El cambio se ve en la web en menos de un minuto, sin hacer nada más. Hoy los dos correos son `gestionhumanahakamo@gmail.com`.
+
 ## ¿Cuándo se ven mis cambios en la página?
 En unos instantes después de publicar. Si no ves el cambio, recarga la página con **Ctrl + F5**. Si pasan unos minutos y sigue igual, avisa a quien se encarga del servidor.
 
@@ -159,6 +187,9 @@ En unos instantes después de publicar. Si no ves el cambio, recarga la página 
 | Mi obra no sale al filtrar por sector | El sector está escrito distinto | Escríbelo parecido a la lista de sectores. |
 | Alguien no pudo subir su hoja de vida | El archivo pesa más de 5 MB o no es PDF ni Word | Dile que lo guarde como PDF o que lo comprima. |
 | No veo las postulaciones | Las buscas entre las publicadas | Mira en **Postulación**, incluidas las que dicen "Draft". |
+| Un logo de cliente sale como bloque gris en la portada | El logo tiene fondo blanco (JPG) | Sube un PNG o SVG con fondo transparente. |
+| Cambié el correo en el panel y la web no lo muestra | No pulsaste Publish, o aún no pasó un minuto | Revisa que diga "Published" y recarga con Ctrl + F5. |
+| Quité un cliente y siguen saliendo cuatro | No queda ninguno publicado y la web usa los de respaldo | Es lo normal; deja publicado al menos uno. |
 | El panel no abre | El servidor no responde | Avisa a quien administra el servidor. |
 
 
