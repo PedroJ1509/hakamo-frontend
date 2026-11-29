@@ -1,6 +1,6 @@
 # Informe de auditoría QA — Hakamo (frontend + backend)
 
-Estado: **completa en lo verificable desde la sesión de desarrollo; con 3 puntos pendientes** (ver sección 4).
+Estado: **cerrada el 28-nov-2026.** Todo lo verificable desde la sesión de desarrollo está probado y corregido en producción. Quedan 3 puntos que solo puede hacer el responsable del sitio (sección 4).
 
 ## 1. Qué se probó y resultado
 
@@ -17,6 +17,11 @@ Estado: **completa en lo verificable desde la sesión de desarrollo; con 3 punto
 | Móvil emulado (iPhone 13, Pixel 7): 15 rutas y menú móvil | Edge, producción | Sin desborde horizontal, un solo `h1`, menú abre y navega |
 | Hidratación de React (errores #418, #423, #425) | Edge escritorio y móvil, producción, 17 rutas | 0 avisos |
 | Accesibilidad básica, 404, desbordes en 5 anchos | Edge, local | Pasa |
+| Rutas directas, recarga y atrás/adelante en 17 rutas (con la vacante real publicada) | Edge, **producción** | 87 de 87 |
+| Navegación, consola e hidratación tras el último despliegue | Edge, **producción** | 349 clics sin problemas, 16 rutas sin avisos, 0 avisos de hidratación |
+| Menú móvil (iPhone 13, Pixel 7) y portada sin botón de menú por diseño | Edge, producción | 4 de 4; los 3 accesos de la portada llevan a su destino |
+| Envío completo real de un CV por el formulario | Edge, **producción** | 201; llegó al panel con todos sus datos y el PDF; la prueba se borró después |
+| Pantallas principales en vista de teléfono (portada, empleos, vacante, formulario, CV, proyectos) | Navegador integrado, producción | Sin fallos |
 
 ## 2. Problemas encontrados y corregidos
 
@@ -26,6 +31,10 @@ Estado: **completa en lo verificable desde la sesión de desarrollo; con 3 punto
   - Descarga de PDF reforzada, imagen principal con prioridad y arreglos de lint en `scroll-expand` y `talent-board`.
   - 41 errores de lint reducidos a 0 (hooks del navegador, `Lanyard` tipado sin `any`, efectos sin `setState`).
   - Regresión propia detectada y corregida durante la verificación: el material de la cinta del `Lanyard` se recreaba en cada render y hacía caer la pestaña.
+  - Portada oscura: los logos de clientes con fondo blanco (JPG) salían como bloques grises porque la portada los vuelve blancos; ahora usa primero la silueta blanca local del cliente (commit `734eced`, desplegado).
+- **Contenido del panel (producción)**
+  - Clientes: había un solo cliente con una foto como logo, y por eso la web ignoraba los 4 logos de respaldo. Se subieron los logos reales y quedaron publicados Energía 2000, Lindsayca Group, TSK Dominicana y Grupo Ramos.
+  - Correo de reclutamiento: las páginas de empleo mostraban `info@hakamo.com.do`; ahora muestran `gestionhumanahakamo@gmail.com` (también cambiado el valor de respaldo del código, commit `48330d2`, que entra en el próximo despliegue).
 - **Backend**
   - Registro público de usuarios cerrado (verificado en producción: registro, login local, recuperar contraseña y listar usuarios responden 403).
   - Validación del contenido real de los CV (firma del archivo), límite de tamaño y límite de envíos por IP.
@@ -53,11 +62,13 @@ Backend y frontend desplegados en el servidor; ambos procesos de pm2 en línea. 
 
 Estado: **corregido**. Se probó antes una alternativa (reenviar `/cms` desde Next) que no se aplicó; queda en la rama `alternativa-proxy-cms` de ambos repositorios.
 
-## 4. Pendiente (no verificable desde esta sesión)
+## 4. Pendiente (lo que no se pudo verificar o hacer desde esta sesión)
 
-1. ~~`IS_PROXIED=true` en el servidor~~ Resuelto en 3b.
-2. **Firefox.** El ejecutable de Playwright no arranca por falta del runtime de Visual C++ (`side-by-side configuration is incorrect`); instalar el redistribuible de Visual C++ 2015-2022 (x64). No se probó nada en Firefox.
-3. **Teléfono real.** Solo se probó en móvil emulado.
+1. **Contraseña del servidor.** Se pegó en un chat; conviene cambiarla.
+2. **Teléfono físico.** Solo se probó en vista de teléfono emulada (Edge y navegador integrado).
+3. **Firefox.** No se probó: el ejecutable de Playwright no arranca por falta del runtime de Visual C++ (`side-by-side configuration is incorrect`) y se decidió no instalarlo. No hay evidencia en Firefox.
+4. **Despliegue del cambio `48330d2`** (correo de respaldo del código). No afecta hoy: el correo sale del panel.
+5. **Testimonio de relleno.** El cliente Energía 2000 tiene "Energia 2000" en el campo `testimonio`; revisar si se muestra en la web.
 
 ## 5. Recomendaciones sin aplicar
 
