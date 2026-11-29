@@ -5,7 +5,7 @@ export const COMPANY_INFO = {
   description:
     'Startup dominicana de outsourcing y gestión humana especializada en obras de construcción, plantas industriales y proyectos de gran escala. Asumimos reclutamiento, cumplimiento legal, nómina y supervisión en campo para que la directiva se concentre en el proyecto.',
   email: 'gestionhumanahakamo@gmail.com',
-  emailReclutamiento: 'info@hakamo.com.do',
+  emailReclutamiento: 'gestionhumanahakamo@gmail.com',
   whatsapp: '8296790671',
   telefono: '829-679-0671',
   telefonoAlt: '829-679-6842',
